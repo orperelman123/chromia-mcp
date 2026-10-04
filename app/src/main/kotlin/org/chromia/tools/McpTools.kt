@@ -1,6 +1,7 @@
 package org.chromia.tools
 
 import io.modelcontextprotocol.kotlin.sdk.types.Tool
+import io.modelcontextprotocol.kotlin.sdk.types.ToolAnnotations
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
 import kotlinx.serialization.json.*
 
@@ -44,18 +45,8 @@ object McpTools {
     fun runDappQueriesTool() = Tool(
         name = "chromia_dapp_query",
         description = """
-            Execute a query against a live dapp chain and get JSON back.
-            Workflow: (1) filter_blockchains for the blockchain RID; (2) chromia_dapp_query with the
-            default "rell.get_app_structure" query, which returns the chain's queries, operations and
-            entities with their parameter names and types; (3) call the one you want as
-            "<mount>.<query>" with the arguments that structure reported. Cache the structure result -
-            follow-up questions usually need it again.
-            SECURITY: never read or display private keys, keystores or generated keypairs.
-            The whole query is bounded by an overall deadline (default 20s, env
-            CHROMIA_MCP_QUERY_DEADLINE_MS, capped at 45s), so a chain the queried nodes do not serve
-            returns an actionable error (usually: pass the dapp's own node URL as `network`) instead of
-            crawling every endpoint for minutes.
-            Full workflow and use cases: describe_tool{tool:"chromia_dapp_query"}.
+            Query a live dapp; discover rell.get_app_structure first. Never expose private keys.
+            See describe_tool{tool:"chromia_dapp_query"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -105,7 +96,9 @@ object McpTools {
             required = listOf("brid")
         ),
         title = "Execute dApp Query",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -126,7 +119,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Get All Assets",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -147,7 +142,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Get Total Rewards Paid",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -229,7 +226,9 @@ object McpTools {
             required = listOf("assetId")
         ),
         title = "Get Asset Distribution",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -339,7 +338,9 @@ object McpTools {
             required = listOf("assetId")
         ),
         title = "Get Asset Top Holders",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -384,7 +385,9 @@ object McpTools {
             required = listOf("brid")
         ),
         title = "Get Blockchain Analytics",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -417,7 +420,9 @@ object McpTools {
             required = listOf("brid")
         ),
         title = "Get Monthly Active Accounts",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -466,21 +471,17 @@ object McpTools {
             required = listOf("brid")
         ),
         title = "Get Blockchain Details",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
     fun filterBlockchains() = Tool(
         name = "filter_blockchains",
         description = """
-            The primary tool for blockchain NAME lookups: list blockchains with filtering by name (exact
-            or partial), RID, cluster, container, operational state (RUNNING, REMOVED, PAUSED) and
-            system-chain vs user-application, with limit/offset paging and sortBy/sortDirection.
-            Each row carries the blockchain's RID, its names/aliases, its cluster, its container, its
-            state and whether it is a system chain.
-            Use it to get the RID before chromia_dapp_query, to survey deployment environments, or to
-            check a chain's operational status.
-            Full field and filter list: describe_tool{tool:"filter_blockchains"}.
+            Find blockchains by name, RID, cluster or container.
+            See describe_tool{tool:"filter_blockchains"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -573,7 +574,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Filter Blockchains",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -792,7 +795,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Get All Transactions",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -825,7 +830,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Get All Operations",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -913,21 +920,17 @@ object McpTools {
             required = listOf()
         ),
         title = "Filter Assets",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
     fun getChrAggregatesTool() = Tool(
         name = "get_chr_aggregates",
         description = """
-            CHR token deposit and withdrawal aggregates: deposits and withdrawals grouped by address and
-            network id with per-group totals, plus overall depositsTotal / withdrawalsTotal - each part
-            can be included or excluded.
-            RESPONSE SIZE: by default the grouped arrays are capped at the first 50 entries each, with a
-            `note` field saying how many entries were omitted. Pass full:true for the complete,
-            uncapped response (can be hundreds of KB).
-            Useful for CHR flow analysis, cross-network movement, major-holder activity and auditing.
-            Full option list: describe_tool{tool:"get_chr_aggregates"}.
+            Get CHR deposit/withdrawal totals; arrays default to 50 entries, full:true uncaps.
+            See describe_tool{tool:"get_chr_aggregates"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -971,7 +974,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Get CHR Aggregates",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -1013,7 +1018,9 @@ object McpTools {
             required = listOf("assetId")
         ),
         title = "Get Asset Blockchains",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -1054,7 +1061,9 @@ object McpTools {
             required = listOf("signer")
         ),
         title = "Get Signer Blockchains",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -1097,7 +1106,9 @@ object McpTools {
             required = listOf("accountId")
         ),
         title = "Get Account Blockchains",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = null
     )
 
@@ -1151,7 +1162,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Get Available Prompts",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = null
     )
 
@@ -1184,6 +1197,9 @@ object McpTools {
             required = listOf("query")
         ),
         title = "Search relevant documentation about Chromia platform",
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1237,8 +1253,7 @@ object McpTools {
                 )
             ),
             required = listOf("text", "hits")
-        ),
-        annotations = null
+        )
     )
 
     fun fetchTool() = Tool(
@@ -1265,7 +1280,9 @@ object McpTools {
             required = listOf("id")
         ),
         title = "Fetch Document",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1329,7 +1346,9 @@ object McpTools {
             required = listOf("query")
         ),
         title = "Search Documentation",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1379,17 +1398,9 @@ object McpTools {
     fun scaffoldDappTool() = Tool(
         name = "scaffold_dapp",
         description = """
-            Return a production-correct new Chromia dapp skeleton (chromia.yml, src/main.rell, test).
-            Pins: Rell ${DappScaffold.RELL_VERSION}, merkle_hash_version 2, FT4 v1.1.0r API 1, Chromia CLI 0.33.x.
-            Pick the template by the EXPLOIT CLASS of what you are building - the `template` enum lists
-            every one. 'hello' is the query-only quickstart; 'ft4' is the golden accounts template with
-            the full authenticate -> authorize -> validate -> check-invariants pattern and runnable
-            conservation / overdraft / non-owner-must-fail tests. Every other template is hardened
-            against one named drain and ships the must-fail test that replays it.
-            Which template refuses which attack, and what each one leaves as a module arg:
-            describe_tool{tool:"scaffold_dapp"} or chromia_help{topic:"scaffold_dapp"}.
-            NEVER includes lib.ft4.admin, admin.crosschain, ras_open, or ras_transfer_open.
-            Does not send signed transactions and does not run chr. Confirm APIs with fetch_docs.
+            Return a production-correct Chromia dapp skeleton. Pick template by exploit class.
+            Does not send signed transactions and does not run chr. Writes no file.
+            See describe_tool{tool:"scaffold_dapp"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -1420,7 +1431,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Scaffold Chromia dapp",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1464,17 +1477,8 @@ object McpTools {
     fun validateChromiaYmlTool() = Tool(
         name = "validate_chromia_yml",
         description = """
-            Validate a chromia.yml string against production pins. Checks compile.rellVersion (semver
-            N.N.N), blockchains.*.module (a module name, not a file path), merkle_hash_version == 2, the
-            accepted webStatic key, and forbids FT4 admin / ras_open modules in libs and code.
-            MISSING pins are warnings by default - chr builds official configs that omit them; pass
-            strict:true to make them errors. A rellVersion newer than the CLI-bundled compiler, or a
-            present-but-wrong merkle value, is always an error.
-            Deployments: reserved names mainnet / testnet auto-fill the Directory brid + url; custom
-            names require both, and a Directory Chain BRID that is not 64 hex is an error.
-            Returns structured {ok, errors[], warnings[]}. Does not run chr or send signed transactions.
-            Every rule and warning, including moduleArgs key handling:
-            describe_tool{tool:"validate_chromia_yml"}.
+            Validate chromia.yml against production pins; strict:true requires missing pins.
+            See describe_tool{tool:"validate_chromia_yml"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -1518,7 +1522,9 @@ object McpTools {
             required = listOf("yaml")
         ),
         title = "Validate chromia.yml",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1568,7 +1574,9 @@ object McpTools {
             required = listOf()
         ),
         title = "FT4 module_args",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1643,7 +1651,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia help catalog",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = null
     )
 
@@ -1678,7 +1688,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Describe a tool",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = null
     )
 
@@ -1724,7 +1736,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Compile-check Rell code",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1742,20 +1756,9 @@ object McpTools {
     fun runRellTestsTool() = Tool(
         name = "run_rell_tests",
         description = """
-            Execute Rell tests in-process with the embedded Rell test runner (same engine the Chromia
-            CLI wraps) and return per-case pass/fail results - no chr installation needed.
-            Step 3 of the agent verification loop: rell_check (it compiles) -> rell_security_check (it
-            is secure) -> run_rell_tests (it behaves) -> verify_guards (every guard you rely on is
-            LOAD-BEARING, i.e. its must-fail test goes red without it because the attack lands).
-            Pass `files` including at least one file starting with `@test module;` whose test functions
-            are named test_*. Tests that touch entities/database need PostgreSQL via
-            CHROMIA_TEST_DATABASE_URL on the server; pure-logic tests run without it.
-            Happy-path tests are not enough: for any dapp that holds value also ship INVARIANT tests -
-            conservation, no-negative-balance, and authorization via
-            rell.test.tx()...run_must_fail("message"). scaffold_dapp ships runnable examples to copy.
-            Chasing one red case? Pass `tests` (same as `chr test --tests`) to run only the matching
-            functions. Nothing is deployed; sources run in a temp directory and are deleted afterwards.
-            Full guidance: describe_tool{tool:"run_rell_tests"}.
+            Run Rell tests in-process; database tests need PostgreSQL.
+            Test conservation, no-negative-balance and non-owner-must-fail.
+            See describe_tool{tool:"run_rell_tests"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -1791,7 +1794,9 @@ object McpTools {
             required = listOf("files")
         ),
         title = "Run Rell tests",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1889,7 +1894,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Run a local Chromia chain",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = false, destructiveHint = true, idempotentHint = false, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1973,7 +1980,9 @@ object McpTools {
             required = listOf("files", "guards")
         ),
         title = "Verify guards are load-bearing",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -1991,20 +2000,8 @@ object McpTools {
     fun rellSecurityCheckTool() = Tool(
         name = "rell_security_check",
         description = """
-            Static security review of Rell code, run after a successful compile (compiles first via the
-            embedded Rell compiler; uncompilable code returns the compile errors instead). Rules:
-            banned admin modules and open registration/transfer strategies (CRITICAL); unauthenticated
-            state writes, the confused deputy, phantom is_signer gates, empty-where update/delete and
-            key-shaped hex literals (HIGH); empty auth flags, public 64-hex constants and unvalidated
-            parameters (MEDIUM). Findings are line-anchored with a concrete fix; ok=true means no
-            CRITICAL/HIGH.
-            ok=true is NOT economic soundness. Static rules structurally cannot see missing
-            AUTHORIZATION, unbacked minting, missing quorum/stake/timelock, funds with no withdrawal or
-            timeout path, i64 overflow, whether an outcome meant to be unpredictable actually is, or
-            TRANSACTION ORDERING / MEV. Prove those with invariant tests via run_rell_tests, then
-            verify_guards.
-            The full rule list, the test-surface downgrade, lib/** handling and allowAdminModules:
-            describe_tool{tool:"rell_security_check"} or chromia_help{topic:"rell_security_check"}.
+            Scan Rell security; not an audit. Cannot prove authorization or economics: run invariant tests.
+            See describe_tool{tool:"rell_security_check"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -2037,7 +2034,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Security-review Rell code",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2069,6 +2068,7 @@ object McpTools {
             Since CLI 0.30.0, chr deployment create writes deployments.<net>.chains back into chromia.yml;
             on 0.29.x add chains.<name>: x"<dapp rid>" by hand after the first create.
             Does not send signed transactions and does not run chr.
+            Writes no file.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -2100,7 +2100,9 @@ object McpTools {
             required = listOf("network")
         ),
         title = "Write deployment config",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2147,7 +2149,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI build help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2180,7 +2184,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI deploy help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2213,7 +2219,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI node help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2244,7 +2252,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI query help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2272,7 +2282,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Vault / PMC lease help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2303,7 +2315,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI generate-client help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2333,7 +2347,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI library help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2361,7 +2377,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI create-rell-dapp help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2391,7 +2409,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI repl help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2417,7 +2437,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI tools help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2445,7 +2467,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI seeder help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2472,7 +2496,9 @@ object McpTools {
             required = listOf()
         ),
         title = "chromia.yml blockchain-properties help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2498,7 +2524,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI eif help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2525,7 +2553,9 @@ object McpTools {
             required = listOf()
         ),
         title = "chromia.yml definitions / YAML include help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2556,7 +2586,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI completion help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2582,7 +2614,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI multi-signature view help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2610,7 +2644,9 @@ object McpTools {
             required = listOf()
         ),
         title = "chromia.yml project-structure / Rell modules help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2640,7 +2676,9 @@ object McpTools {
             required = listOf()
         ),
         title = "chromia.yml docs section help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2671,7 +2709,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia cookbook help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2697,7 +2737,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia CLI existing-key reference",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2725,7 +2767,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia language clients help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2754,7 +2798,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Rell types help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2787,7 +2833,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Rell language definition help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2817,7 +2865,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Rell security and best-practices help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2847,7 +2897,9 @@ object McpTools {
             required = listOf()
         ),
         title = "FT4 read-only query catalog",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2876,7 +2928,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia integrations hub help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2904,7 +2958,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Chromia vector-search help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2930,7 +2986,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Rell expressions help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2955,7 +3013,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Rell statements help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -2983,7 +3043,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Rell database language help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3010,7 +3072,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Rell system library help",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3026,18 +3090,8 @@ object McpTools {
     fun checkDappProjectTool() = Tool(
         name = "check_dapp_project",
         description = """
-            One-call project gate. Takes a chromia.yml string plus one or more .rell file contents and
-            runs the FULL check: validate_chromia_yml + check_ft4_imports + rell_check (real
-            compilation, FT4 imports included) + rell_security_check when it compiles. Returns combined
-            {ok, errors, warnings, notes}; ok=true means the project parses, compiles, and has no
-            CRITICAL/HIGH security findings.
-            `yaml` is optional: when omitted, a minimal default chromia.yml at the current pins
-            (rellVersion ${DappScaffold.RELL_VERSION}) is used and noted in the output.
-            allowAdminModules:true (default false) downgrades banned admin-module findings from errors
-            to warnings - for admin/ops tooling only, never for production dApps.
-            Use this as the single pre-deploy gate instead of calling the four tools separately.
-            Read-only: does not write files, run chr, generate keys, or send signed transactions.
-            Per-chain compilation and lib/** handling: describe_tool{tool:"check_dapp_project"}.
+            Read-only compile, config, import and security gate for a dapp project.
+            No keys, signing or chr. See describe_tool{tool:"check_dapp_project"}.
         """.trimIndent(),
         inputSchema = ToolSchema(
             properties = JsonObject(
@@ -3081,7 +3135,9 @@ object McpTools {
             required = listOf("files")
         ),
         title = "Check dapp project",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3153,7 +3209,9 @@ object McpTools {
             required = listOf("files")
         ),
         title = "Check FT4 imports",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3206,7 +3264,9 @@ object McpTools {
             required = listOf("error")
         ),
         title = "Translate Chromia Error",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3286,7 +3346,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Onboarding next step",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3406,7 +3468,9 @@ object McpTools {
             required = listOf("brid")
         ),
         title = "Verify deployment",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3500,7 +3564,9 @@ object McpTools {
             required = listOf("yaml", "network")
         ),
         title = "Deployment preflight",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3642,7 +3708,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Provision testnet container",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = false, destructiveHint = true, idempotentHint = false, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3705,7 +3773,9 @@ object McpTools {
             required = listOf()
         ),
         title = "Claim testnet tCHR",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = false, destructiveHint = true, idempotentHint = false, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
@@ -3818,7 +3888,9 @@ object McpTools {
             required = listOf("files")
         ),
         title = "Deploy testnet chain",
-        annotations = null,
+        annotations = ToolAnnotations(
+            readOnlyHint = false, destructiveHint = true, idempotentHint = false, openWorldHint = true
+        ),
         outputSchema = ToolSchema(
             properties = JsonObject(
                 mapOf(
