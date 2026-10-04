@@ -47,6 +47,39 @@ unit test, because a recorded fixture was answering on the explorer's behalf - w
 this repository no longer has any. `filter_blockchains` keeps working, but its `state`
 filter is refused upstream the same way (#3b).
 
+## Tool safety: MCP annotations
+
+All 71 tools declare `readOnlyHint`, `destructiveHint`, `idempotentHint` and
+`openWorldHint` in `tools/list`. `describe_tool{tool:"..."}` returns the same
+annotations and the tool title, even with `includeSchema:false`.
+
+Classification follows what the tool actually does:
+
+- **Read-only** means no external system or caller-owned file is changed.
+  Server-owned scratch files, test databases and caches do not make a tool
+  mutating. Read-only tools set `readOnlyHint:true`, `destructiveHint:false`
+  and `idempotentHint:true`.
+- **Destructive** tools irreversibly change state: `deploy_testnet_chain`,
+  `claim_testnet_tchr`, `provision_testnet_container` and `local_chain_up` set
+  `readOnlyHint:false`, `destructiveHint:true` and `idempotentHint:false`.
+  No tool is both read-only and destructive.
+- **Open-world** means interaction with a chain, explorer API, remote RPC node
+  or docs remote. Network reads are read-only but set `openWorldHint:true`;
+  in-process compile, analyse, render and help tools set it to false.
+
+Two deliberate decisions follow the repository's own audit in
+`app/src/main/kotlin/org/chromia/tools/ToolProfiles.kt`:
+`scaffold_dapp` and `write_deployment_config` are **read-only** because they
+render text, write no file, run no `chr` and send no signed transaction.
+`local_chain_up` is **destructive but not open-world**: its embedded chain runs
+on `127.0.0.1` against the server's own PostgreSQL. Separate defensive MCP-call
+denial lists may still block text-rendering tools; they are not safety hints.
+
+`ToolAnnotationsTest` pins all 71 classifications: 46 read-only in-process,
+21 read-only network and four destructive tools, with exactly 24 open-world
+and 47 not open-world. These hints describe effects, not permission to call a
+tool; profiles and authorization still enforce access.
+
 ## Documentation Tools
 
 The server includes **RAG-powered (Retrieval-Augmented Generation) semantic documentation search** that uses vector embeddings to find relevant documentation based on meaning, not just keywords.
@@ -376,17 +409,17 @@ tunnel or load balancer does not cut a quiet session.
 
 The tool catalog is what an agent pays before it does anything. Measured on the wire with
 `node scripts/first-contact-bytes.mjs --jar app/build/libs/chromia-mcp-server.jar`, on the
-commit this work started from and on this one (bytes of the `tools/list`, `prompts/list` and
+original baseline and the annotated catalog (bytes of the `tools/list`, `prompts/list` and
 `resources/list` payloads; ~tokens at 4 bytes/token):
 
 | | before (b982fbb) | now |
 |---|---|---|
 | tools advertised, full / compact | 74 / 43 | 71 / 40 |
-| `tools/list`, full | 126,463 B | **111,270 B** |
-| `tools/list`, compact | 101,208 B | **24,044 B** |
-| `prompts/list` | JSON-RPC error −32601 | 82 prompts (19,575 B compact) |
+| `tools/list`, full | 126,463 B | **114,081 B** |
+| `tools/list`, compact | 101,208 B | **25,822 B** |
+| `prompts/list` | JSON-RPC error −32601 | 82 prompts (18,051 B compact) |
 | `resources/list` | 579 B | 579 B |
-| **first contact, compact** | **101,787 B (~25.4k tok)** | **44,198 B (~11.0k tok)** |
+| **first contact, compact** | **101,787 B (~25.4k tok)** | **44,452 B (~11.1k tok)** |
 
 Three changes, each pinned by a test that measures bytes and fails above the bound
 (`ContextBudgetTest`, `ToolDescriptionBudgetTest`, `ChromiaHelpSectionTest`):
@@ -396,7 +429,7 @@ Three changes, each pinned by a test that measures bytes and fails above the bou
   **moved, not deleted**: `describe_tool{tool:"scaffold_dapp"}` returns it verbatim with the
   untrimmed input schema, and `chromia_help{topic:"verify_guards"}` returns the same prose.
   The test requires every sentence of the old descriptions to still be reachable by name.
-- **`CHROMIA_MCP_COMPACT_TOOLS=true` now saves 76%**, not 22%. It drops the ~31 `*_help`
+- **`CHROMIA_MCP_COMPACT_TOOLS=true` now saves 77% of `tools/list` bytes**, not 22%. It drops the ~31 `*_help`
   schemas (the `chromia_help` gateway covers them), replaces each description with a headline
   that is a literal prefix of it, strips prose from the schemas (types, enums and `required`
   stay) and drops output schemas. `describe_tool` is always advertised — it is the way back

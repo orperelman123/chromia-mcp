@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Machine-readable tool safety**: all 71 tools now declare explicit MCP
+  `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` values.
+  Contract tests pin every classification and forbid read-only/destructive
+  overlap. `scaffold_dapp` and `write_deployment_config` remain read-only text
+  renderers; `local_chain_up` is destructive but not open-world. README records
+  the classification policy; tool names, schemas and profile membership stay
+  unchanged.
+
 - **Tool safety in `describe_tool`**: named-tool responses now include the tool's
   MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`,
   `openWorldHint`, and the annotation title when present), even with
