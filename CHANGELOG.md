@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Tool safety in `describe_tool`**: named-tool responses now include the tool's
+  MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`,
+  `openWorldHint`, and the annotation title when present), even with
+  `includeSchema: false`. The tool index and existing description/schema fields
+  are unchanged.
+
 - **Streamable HTTP, beside SSE, from the same server**: the MCP Kotlin SDK is
   upgraded 0.7.7 -> 0.15.0 (ktor 3.5.1) and the `--sse` server (now also `--http`)
   serves `POST/GET/DELETE /mcp` alongside the existing root SSE endpoints, with the

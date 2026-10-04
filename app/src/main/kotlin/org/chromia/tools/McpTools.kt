@@ -4093,7 +4093,7 @@ object McpTools {
      */
     fun fullDescription(name: String): String? = ToolDocs.full(name, advertisedDescription(name))
 
-    /** `describe_tool` payload: the full prose plus, by default, the untrimmed schemas. */
+    /** `describe_tool` payload: full prose and safety annotations plus, by default, untrimmed schemas. */
     fun describeToolJson(
         name: String?,
         includeSchema: Boolean = true,
@@ -4118,6 +4118,15 @@ object McpTools {
             put("description", JsonPrimitive(fullDescription(tool.name).orEmpty()))
             put("movedFromToolsList", JsonPrimitive(tool.name in ToolDocs.LONG))
             put("enabled", JsonPrimitive(tool.name !in disabled))
+            tool.annotations?.let { annotations ->
+                put("annotations", buildJsonObject {
+                    annotations.title?.let { put("title", JsonPrimitive(it)) }
+                    put("readOnlyHint", JsonPrimitive(annotations.readOnlyHint))
+                    put("destructiveHint", JsonPrimitive(annotations.destructiveHint))
+                    put("idempotentHint", JsonPrimitive(annotations.idempotentHint))
+                    put("openWorldHint", JsonPrimitive(annotations.openWorldHint))
+                })
+            }
             if (includeSchema) {
                 put("inputSchema", schemaJson(tool.inputSchema))
                 tool.outputSchema?.let { put("outputSchema", schemaJson(it)) }
