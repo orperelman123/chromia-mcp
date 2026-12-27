@@ -3225,6 +3225,46 @@ object McpTools {
         )
     )
 
+    fun chromiaGovernanceReviewTool() = Tool(
+        name = "chromia_governance_review",
+        description = """
+            Canonical Chromia/Rell governance checklist and review-rule advisor callable mid-work.
+            Pass a governance `question` (e.g. FT4 banned modules, merkle_hash_version, Directory
+            Chain BRIDs, Rell security invariants, breaking changes, or review gates), a `domain`,
+            or a specific `ruleId` (`GOV-*`) to receive a grounded answer citing the exact rule IDs
+            applied and the verification MCP tools required. Read-only.
+        """.trimIndent(),
+        inputSchema = ToolSchema(
+            properties = JsonObject(
+                mapOf(
+                    "question" to JsonObject(
+                        mapOf(
+                            "type" to JsonPrimitive("string"),
+                            "maxLength" to JsonPrimitive(ChromiaGovernance.MAX_QUESTION_CHARS),
+                            "description" to JsonPrimitive("Governance question or change description to evaluate against canonical rules.")
+                        )
+                    ),
+                    "domain" to JsonObject(
+                        mapOf(
+                            "type" to JsonPrimitive("string"),
+                            "maxLength" to JsonPrimitive(ChromiaGovernance.MAX_DOMAIN_CHARS),
+                            "enum" to JsonArray(ChromiaGovernance.DOMAINS.map { JsonPrimitive(it) }),
+                            "description" to JsonPrimitive("Governance domain filter (default: 'all').")
+                        )
+                    ),
+                    "ruleId" to JsonObject(
+                        mapOf(
+                            "type" to JsonPrimitive("string"),
+                            "maxLength" to JsonPrimitive(ChromiaGovernance.MAX_RULE_ID_CHARS),
+                            "description" to JsonPrimitive("Exact governance rule ID to inspect (e.g. 'GOV-FT4-01', 'GOV-GATE-01').")
+                        )
+                    )
+                )
+            ),
+            required = emptyList()
+        )
+    )
+
     fun onboardingNextStepTool() = Tool(
         name = "onboarding_next_step",
         description = """
@@ -4075,6 +4115,7 @@ object McpTools {
         verifyGuardsTool(),
         localChainUpTool(),
         translateErrorTool(),
+        chromiaGovernanceReviewTool(),
         onboardingNextStepTool(),
         verifyDeploymentTool(),
         deploymentPreflightTool(),

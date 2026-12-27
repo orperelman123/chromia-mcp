@@ -129,6 +129,7 @@ class ToolExecutor(
         "verify_guards" to VerifyGuardsStrategy(),
         "local_chain_up" to LocalChainStrategy(),
         "translate_error" to TranslateErrorStrategy(),
+        "chromia_governance_review" to ChromiaGovernanceReviewStrategy(),
         "onboarding_next_step" to OnboardingNextStepStrategy(),
         "verify_deployment" to VerifyDeploymentStrategy(),
         "deployment_preflight" to DeploymentPreflightStrategy(),
@@ -4618,6 +4619,27 @@ class ChromiaRellPracticesHelpStrategy : BaseToolStrategy() {
 
     override suspend fun execute(request: CallToolRequest, repository: ChromiaRepository): CallToolResult {
         return toolSuccessResult(ChromiaRellPracticesHelp.toJson())
+    }
+}
+
+class ChromiaGovernanceReviewStrategy : BaseToolStrategy() {
+    override val touchesLocalMachine: Boolean = false
+
+    override suspend fun execute(request: CallToolRequest, repository: ChromiaRepository): CallToolResult {
+        val args = request.argumentsOrEmpty as Map<String, Any>
+        val question = extractString(args, "question")
+        val domain = extractString(args, "domain")
+        val ruleId = extractString(args, "ruleId")
+        val result = ChromiaGovernance.review(question = question, domain = domain, ruleId = ruleId)
+        val ok = result["ok"]?.jsonPrimitive?.contentOrNull == "true"
+        return if (ok) {
+            toolSuccessResult(result)
+        } else {
+            CallToolResult(
+                content = listOf(TextContent(text = result.toString())),
+                isError = true
+            )
+        }
     }
 }
 
